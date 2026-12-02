@@ -1,0 +1,4 @@
+Coloque aqui o arquivo da música com o nome:  musica.mp3
+
+(Se usar outro nome ou formato, altere o src do <audio id="bgm"> no index.html.)
+Sem esse arquivo, o site toca uma melodia ambiente gerada pelo navegador.
