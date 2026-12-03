@@ -1,4 +1,2 @@
-Coloque aqui o arquivo da música com o nome:  musica.mp3
-
-(Se usar outro nome ou formato, altere o src do <audio id="bgm"> no index.html.)
-Sem esse arquivo, o site toca uma melodia ambiente gerada pelo navegador.
+Coloque aqui os mp3 da playlist (por exemplo musica1.mp3, musica2.mp3, musica3.mp3).
+Os nomes e títulos são definidos na lista PLAYLIST no topo de js/music.js.

@@ -1,12 +1,35 @@
-// Música de fundo: toca assets/audio/musica.mp3 (definido no <audio id="bgm"> do index.html).
-// Se o arquivo não existir, toca uma melodia ambiente gerada pelo navegador.
+// Playlist de fundo. Coloque os mp3 em assets/audio/ e ajuste nomes de arquivo e títulos aqui.
+// Pode ter quantas músicas quiser. Ao terminar a última, volta para a primeira.
+// Arquivo que não existir é pulado; se nenhum existir, toca uma melodia ambiente gerada pelo navegador.
 (function(){
-const mb=document.getElementById('mus'),au=document.getElementById('bgm'),VOL=.7;
-let playing=false,touched=false,fadeT,synth=null,usingSynth=false;
+const PLAYLIST=[
+ {src:'assets/audio/musica1.mp3',title:'Nome da música 1'},
+ {src:'assets/audio/musica2.mp3',title:'Nome da música 2'},
+ {src:'assets/audio/musica3.mp3',title:'Nome da música 3'}
+],VOL=.7;
+
+const mb=document.getElementById('mus'),old=document.getElementById('bgm');if(old)old.remove();
+const au=new Audio();au.preload='auto';
+let idx=Math.floor(Math.random()*PLAYLIST.length),loaded=false,playing=false,touched=false,fadeT,lblT,synth=null,usingSynth=false,fails=0;
+
+// etiqueta com o nome da música (aparece ao lado do botão só quando ele é apertado)
+const sty=document.createElement('style');
+sty.textContent=`#muslabel{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:70px;z-index:3;display:block;height:44px;max-width:calc(100vw - 96px);box-sizing:border-box;padding:0 16px;line-height:41px;border-radius:22px;border:1.5px solid color-mix(in srgb,var(--fg) 55%,transparent);background:var(--lblbg,color-mix(in srgb,var(--bgc) 70%,transparent));color:var(--fg);font:500 1.05rem/41px 'Cormorant Garamond',Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateX(8px);transition:opacity .35s ease,transform .35s ease;pointer-events:none}#muslabel.show{opacity:1;transform:none}`;
+document.head.appendChild(sty);
+const lb=document.createElement('span');lb.id='muslabel';document.body.appendChild(lb);
+function showTitle(){lb.textContent=usingSynth?'Melodia ambiente':PLAYLIST[idx].title;lb.classList.add('show');clearTimeout(lblT);lblT=setTimeout(()=>lb.classList.remove('show'),4000)}
 
 function fade(to,ms,done){clearInterval(fadeT);const from=au.volume,st=performance.now();
  fadeT=setInterval(()=>{const q=Math.min(1,(performance.now()-st)/ms);au.volume=from+(to-from)*q;if(q>=1){clearInterval(fadeT);done&&done()}},40)}
-const fileOk=()=>!au.error&&au.networkState!==3;
+
+function load(i){idx=(i+PLAYLIST.length)%PLAYLIST.length;au.src=PLAYLIST[idx].src;au.load();loaded=true}
+function next(){
+ if(fails>=PLAYLIST.length){useSynth();return}
+ load(idx+1);
+ if(playing){showTitle();const p=au.play();if(p&&p.catch)p.catch(()=>{})}}
+au.addEventListener('ended',()=>{if(playing)next()});
+au.addEventListener('error',()=>{if(!playing)return;fails++;next()});
+au.addEventListener('playing',()=>{fails=0});
 
 function createSynth(){
  const AC=window.AudioContext||window.webkitAudioContext,ac=new AC(),bus=ac.createGain(),master=ac.createGain();
@@ -30,14 +53,16 @@ function createSynth(){
    setTimeout(()=>{if(!on){clearInterval(timer);ac.suspend()}},700)},
   suspend(){ac.suspend()},resume(){ac.resume()}}}
 
-function useSynth(){usingSynth=true;synth=synth||createSynth();synth.start()}
+function useSynth(){usingSynth=true;au.pause();synth=synth||createSynth();synth.start()}
 function start(){playing=true;mb.classList.add('on');
- if(fileOk()){usingSynth=false;au.volume=0;au.play().then(()=>fade(VOL,2500)).catch(()=>{if(playing)useSynth()})}
- else useSynth()}
+ if(usingSynth||fails>=PLAYLIST.length){useSynth();return}
+ if(!loaded)load(idx);
+ if(au.error){fails++;next();return}
+ au.volume=0;const p=au.play();if(p&&p.then)p.then(()=>fade(VOL,2500)).catch(()=>{})}
 function stop(){playing=false;mb.classList.remove('on');
  if(usingSynth)synth.stop();else fade(0,600,()=>{if(!playing)au.pause()})}
 
-mb.addEventListener('click',()=>{touched=true;playing?stop():start()});
+mb.addEventListener('click',()=>{touched=true;playing?stop():start();showTitle()});
 // primeiro toque em qualquer lugar liga a música (celulares só liberam áudio após um toque)
 const first=e=>{if(e.target.closest('#mus'))return;removeEventListener('pointerup',first);if(!touched)start()};
 addEventListener('pointerup',first);

@@ -9,12 +9,13 @@ index.html          textos das telas (cada <section> é uma tela)
 css/style.css       visual
 js/main.js          chama, chuva, cores, contadores
 js/music.js         música de fundo e botão ♪
-assets/audio/       coloque aqui musica.mp3
+assets/audio/       coloque aqui seus mp3 (playlist)
 ```
 
-## Música
-Salve o arquivo como `assets/audio/musica.mp3`. Para outro nome, mude o `src` do `<audio id="bgm">` no `index.html`.
-Sem o arquivo, toca uma melodia ambiente gerada pelo navegador. Prefira arquivos leves (1 a 4 MB).
+## Música (playlist)
+Salve os mp3 em `assets/audio/` e ajuste a lista `PLAYLIST` no topo de `js/music.js` (nome do arquivo e título de cada música).
+Elas tocam em sequência e voltam para a primeira ao terminar. O título aparece ao lado do botão ♪ por alguns segundos quando ele é apertado.
+Arquivo que não existir é pulado; se nenhum existir, toca uma melodia ambiente gerada pelo navegador. Prefira arquivos leves (1 a 4 MB cada).
 
 ## Rodar no computador
 ```
@@ -32,3 +33,14 @@ e abrir http://localhost:8000
 - **Datas:** `START` (início) e `NEWYEAR` (virada) no topo de `js/main.js`.
 - **Chama por tela** (`S`): `[tamanho, vento, chuva, brasas]`.
 - **Cores por tela** (`C`): `[fundo, texto]`.
+
+## Fogos da virada
+`js/fireworks.js` mostra fogos nas duas últimas telas depois da meia-noite de 1º de janeiro de 2027 (e em toda visita seguinte).
+Para pré-visualizar antes da data, abra o site com `?fogos` no final do endereço.
+
+## Prévia do link (WhatsApp)
+No `index.html`, as meta tags `og:` definem o cartão do link. Troque `SEU-USUARIO` e `NOME-DO-REPO` pelo endereço real do GitHub Pages
+(o `og:image` precisa ser um endereço completo). A imagem fica em `assets/preview.jpg`. O WhatsApp guarda a prévia em cache, então testar com o link já publicado.
+
+## Carta de abertura
+O site começa com um envelope (em `index.html`, `<div id="carta">`, animado por `js/intro.js`). Ao tocar, a carta abre e entra na primeira tela. O toque também liga a música.
